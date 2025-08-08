@@ -1,0 +1,41 @@
+const winston = require('winston');
+
+const logger = winston.createLogger({
+  level: process.env.LOG_LEVEL || 'info',
+  format: winston.format.combine(
+    winston.format.timestamp(),
+    winston.format.errors({ stack: true }),
+    winston.format.colorize(),
+    winston.format.printf(({ timestamp, level, message, ...meta }) => {
+      let msg = `${timestamp} [${level}]: ${message}`;
+      if (Object.keys(meta).length > 0) {
+        msg += ` ${JSON.stringify(meta)}`;
+      }
+      return msg;
+    })
+  ),
+  transports: [
+    new winston.transports.Console({
+      handleExceptions: true,
+      handleRejections: true
+    })
+  ]
+});
+
+// In production, also log to CloudWatch (would be configured with AWS CloudWatch transport)
+if (process.env.NODE_ENV === 'production') {
+  logger.add(new winston.transports.File({
+    filename: 'logs/error.log',
+    level: 'error',
+    handleExceptions: true,
+    handleRejections: true
+  }));
+  
+  logger.add(new winston.transports.File({
+    filename: 'logs/combined.log',
+    handleExceptions: true,
+    handleRejections: true
+  }));
+}
+
+module.exports = logger;

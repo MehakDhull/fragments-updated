@@ -1,0 +1,74 @@
+{
+  "name": "fragments-microservice",
+  "version": "1.0.0",
+  "description": "A microservice for managing fragments with AWS integration",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:integration": "jest --testPathPattern=tests/integration",
+    "test:hurl": "npm run compose:up && sleep 10 && hurl --test tests/integration/fragments.hurl && npm run compose:down",
+    "coverage": "jest --coverage",
+    "lint": "eslint src tests",
+    "lint:fix": "eslint src tests --fix",
+    "docker:build": "docker build -t fragments .",
+    "docker:run": "docker run --rm -p 8080:8080 fragments",
+    "compose:up": "docker-compose up -d",
+    "compose:down": "docker-compose down",
+    "integration:up": "docker-compose -f docker-compose.yml -f docker-compose.test.yml up --build -d",
+    "integration:down": "docker-compose -f docker-compose.yml -f docker-compose.test.yml down"
+  },
+  "keywords": ["microservice", "fragments", "aws", "docker"],
+  "author": "Student",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "compression": "^1.7.4",
+    "aws-sdk": "^2.1490.0",
+    "@aws-sdk/client-dynamodb": "^3.445.0",
+    "@aws-sdk/client-s3": "^3.445.0",
+    "@aws-sdk/lib-dynamodb": "^3.445.0",
+    "uuid": "^9.0.1",
+    "mime-types": "^2.1.35",
+    "sharp": "^0.32.6",
+    "markdown-it": "^13.0.2",
+    "jsdom": "^22.1.0",
+    "dotenv": "^16.3.1",
+    "winston": "^3.11.0",
+    "joi": "^17.11.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "nodemon": "^3.0.1",
+    "eslint": "^8.53.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.1",
+    "prettier": "^3.0.3"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFilesAfterEnv": ["<rootDir>/tests/setup.js"],
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js",
+      "!src/services/fragmentService.js",
+      "!src/services/fragmentService.test.mock.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 68,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    }
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
